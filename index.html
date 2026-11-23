@@ -1,404 +1,540 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>РАКЕТКА РП</title>
-<link rel="stylesheet" href="https://cloudflare.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>SkraffUt</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-@import url('https://googleapis.com');
-* { margin:0; padding:0; box-sizing:border-box; text-decoration:none; list-style:none; outline:none; }
-html { scroll-behavior:smooth; }
-body { background:#040308; color:#f1f5f9; font-family:'Montserrat', sans-serif; overflow-x:hidden; padding-top:90px; }
-
-/* АТМОСФЕРНЫЙ ФОН */
-.bg-glow { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-2; background: radial-gradient(circle at 10% 15%, rgba(249,115,22,0.15) 0%, transparent 50%), radial-gradient(circle at 90% 85%, rgba(139,92,246,0.12) 0%, transparent 50%), #040308; }
-.web-l, .web-r { position:absolute; top:0; width:120px; height:120px; opacity:0.12; z-index:30; pointer-events:none; }
-.web-l { left:0; border-right:1px solid #fff; border-bottom:1px solid #fff; border-radius:0 0 100% 0; }
-.web-r { right:0; border-left:1px solid #fff; border-bottom:1px solid #fff; border-radius:0 0 0 100%; }
-
-/* ПАРЯЩИЕ ТЫКВЫ */
-.pmp { font-size:40px; position:absolute; filter:drop-shadow(0 0 15px rgba(249,115,22,0.5)); animation: float 4s ease-in-out infinite; pointer-events:none; }
-@keyframes float { 0%,100% { transform:translateY(0) rotate(0deg); } 50% { transform:translateY(-15px) rotate(8deg); } }
-
-/* ГЕОМЕТРИЧЕСКИЕ CSS ЛЕТУЧИЕ МЫШИ */
-.bat-container { position: fixed; z-index: -1; pointer-events: none; }
-.bat-body { position: relative; width: 40px; height: 12px; }
-.wing { position: absolute; width: 22px; height: 14px; background: #0d0b1a; border: 1px solid rgba(139,92,246,0.3); border-radius: 16px 16px 0 0; top: 0; }
-.wing-left { left: 0; transform-origin: right center; animation: flap-l 0.25s ease-in-out infinite alternate; }
-.wing-right { right: 0; transform-origin: left center; animation: flap-r 0.25s ease-in-out infinite alternate; }
-.bat-head { position: absolute; left: 17px; top: -3px; width: 6px; height: 6px; background: #0d0b1a; transform: rotate(45deg); border-left: 1px solid rgba(139,92,246,0.3); border-top: 1px solid rgba(139,92,246,0.3); }
-.b1 { animation: fly-l-r 12s linear infinite; top: 20vh; }
-.b2 { animation: fly-r-l 15s linear infinite; top: 50vh; animation-delay: 3s; }
-.b3 { animation: fly-l-r 13s linear infinite; top: 80vh; animation-delay: 6s; }
-@keyframes flap-l { 0% { transform: rotate(20deg); } 100% { transform: rotate(-30deg); } }
-@keyframes flap-r { 0% { transform: rotate(-20deg); } 100% { transform: rotate(30deg); } }
-@keyframes fly-l-r { 0% { transform: translateX(-60px) scale(0.8); left: 0; } 50% { transform: translateY(-20px) scale(1.1); } 100% { transform: translateX(105vw) scale(0.8); left: 0; } }
-@keyframes fly-r-l { 0% { transform: translateX(105vw) scale(0.8); } 50% { transform: translateY(20px) scale(1.1); } 100% { transform: translateX(-60px) scale(0.8); } }
-
-/* НАВИГАЦИЯ */
-nav { position:fixed; top:0; left:0; right:0; height:80px; z-index:100; background:rgba(4,3,9,0.85); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.04); display:flex; align-items:center; justify-content:space-between; padding:0 24px; }
-@media (min-width:1024px) { nav { padding:0 80px; } }
-.logo-box { display:flex; flex-direction:column; }
-.logo { font-size:24px; font-weight:900; color:#fff; text-transform:uppercase; letter-spacing:-0.5px; }
-.logo span { color:#f97316; text-shadow:0 0 15px rgba(249,115,22,0.6); }
-.sublogo { font-size:8px; color:#a855f7; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-top:-2px; }
-.menu { display:none; gap:40px; }
-@media (min-width:768px) { .menu { display:flex; } }
-.menu a { color:#64748b; font-size:12px; font-weight:700; text-transform:uppercase; tracking-spacing:1px; transition:0.3s; }
-.menu a:hover { color:#fff; }
-.btn-donate { background:linear-gradient(90deg,#f97316,#a855f7); border:none; color:#fff; padding:12px 26px; font-size:11px; font-weight:900; border-radius:10px; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 20px rgba(249,115,22,0.3); transition:0.3s; }
-.btn-donate:hover { transform:translateY(-2px); box-shadow:0 6px 25px rgba(249,115,22,0.5); }
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{height:64px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#181818;border-bottom:1px solid #292929;position:sticky;top:0;z-index:3}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
+.logo span{color:#ff3038}
+button{border:0;border-radius:10px;padding:11px 15px;background:#ff3038;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.dark{background:#292929}
+main{max-width:900px;margin:auto;padding:20px 15px 100px}
+.search{width:100%;padding:14px;background:#202020;border:1px solid #333;border-radius:12px;color:white}
+.categories{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.categories button{white-space:nowrap;background:#292929}
+.categories button.active{background:#ff3038}
+h2{font-size:21px}
+.empty{text-align:center;padding:45px 15px;background:#191919;border-radius:15px;margin-top:20px}
+.empty .symbol{font-size:50px;color:#ff3038}
+.empty p{color:#aaa;line-height:1.5}
+.card{background:#1c1c1c;border-radius:13px;overflow:hidden;margin:18px 0}
+.card video{width:100%;display:block;max-height:500px;background:#000}
+.info{padding:14px}
+.info p{color:#aaa;font-size:14px;white-space:pre-wrap}
+.muted{color:#999;font-size:13px;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#181818;border-top:1px solid #333;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:#aaa;padding:8px;font-size:12px}
+nav button.active{color:#ff454d}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.dialog{background:#202020;border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow:auto}
+.dialog input,.dialog textarea,.dialog select{width:100%;padding:12px;margin:7px 0 15px;background:#111;color:white;border:1px solid #444;border-radius:9px}
+.dialog label{font-size:14px;color:#ccc}
+.close{float:right;background:#333}
+.full{width:100%;margin-top:8px}
+.authbox{background:#1c1c1c;padding:16px;border-radius:13px;margin:15px 0}
+.status{font-size:13px;color:#aaa;margin:8px 0}
+.video-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.video-actions button{font-size:12px;padding:8px 10px}
+#message{padding:10px;border-radius:9px;background:#242424;color:#ddd;font-size:13px;margin:12px 0;display:none}
 </style>
 </head>
+
 <body>
-<div class="bg-glow"></div>
-<div class="web-l"></div><div class="web-r"></div>
-<div class="bat-container b1"><div class="bat-body"><div class="bat-head"></div><div class="wing wing-left"></div><div class="wing wing-right"></div></div></div>
-<div class="bat-container b2"><div class="bat-body"><div class="bat-head"></div><div class="wing wing-left"></div><div class="wing wing-right"></div></div></div>
-<div class="bat-container b3"><div class="bat-body"><div class="bat-head"></div><div class="wing wing-left"></div><div class="wing wing-right"></div></div></div>
+
+<header>
+  <div class="logo">Skraff<span>Ut</span></div>
+  <button onclick="show('upload')">＋ Создать</button>
+</header>
+
+<main>
+  <section id="home">
+    <input class="search" id="search" placeholder="Найти видео..." oninput="renderFeed()">
+
+    <div class="categories">
+      <button class="active" onclick="setCat('Все',this)">Все</button>
+      <button onclick="setCat('Музыка',this)">Музыка</button>
+      <button onclick="setCat('Игры',this)">Игры</button>
+      <button onclick="setCat('Развлечения',this)">Развлечения</button>
+      <button onclick="setCat('Обучение',this)">Обучение</button>
+    </div>
+
+    <h2>Лента SkraffUt</h2>
+    <div id="message"></div>
+    <div id="feed">
+      <div class="empty"><p>Загружаем видео...</p></div>
+    </div>
+    <button class="dark full" id="refreshBtn" onclick="loadVideos()">Обновить ленту</button>
+  </section>
+
+  <section id="profile" hidden>
+    <h2>Мой профиль</h2>
+    <div class="authbox">
+      <div id="authStatus" class="status">Проверяем авторизацию...</div>
+
+      <div id="authForm">
+        <label>Email</label>
+        <input id="email" type="email" placeholder="Твой email" autocomplete="email">
+
+        <label>Пароль</label>
+        <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+
+        <button class="full" onclick="signIn()">Войти</button>
+        <button class="dark full" onclick="signUp()">Создать аккаунт</button>
+        <button class="dark full" onclick="googleSignIn()">Войти через Google</button>
+        <button class="dark full" onclick="resetPassword()">Восстановить пароль</button>
+      </div>
+
+      <div id="userPanel" hidden>
+        <p id="userEmail"></p>
+        <button class="dark full" onclick="signOut()">Выйти из аккаунта</button>
+      </div>
+    </div>
+
+    <h2>Мои видео</h2>
+    <div id="myVideos"></div>
+  </section>
+</main>
 
 <nav>
-<div class="logo-box"><div class="logo">РАКЕТКА<span> </span>РП</div><div class="sublogo">by NEXUS CODER</div></div>
-<div class="menu"><a href="#servers">Сервера</a><a href="#media">Сообщество</a><a href="#how-to">Как начать</a></div>
+  <button class="active" onclick="page('home',this)">
+    <span>⌂</span>Главная
+  </button>
+  <button onclick="page('profile',this)">
+    <span>◉</span>Профиль
+  </button>
+  <button onclick="show('upload')">
+    <span>＋</span>Создать
+  </button>
 </nav>
 
-<style>
-.hero { min-height:calc(100vh - 90px); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px 24px; position:relative; }
-.tag-online { background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); padding:8px 20px; border-radius:10px; font-size:11px; font-weight:800; color:#10b981; margin-bottom:24px; display:inline-flex; align-items:center; gap:10px; }
-.dot { width:8px; height:8px; background:#10b981; border-radius:50%; box-shadow:0 0 12px #10b981; }
-.hero h1 { font-size:46px; font-weight:900; line-height:1.05; color:#fff; margin-bottom:24px; text-transform:uppercase; letter-spacing:-1px; }
-@media (min-width:768px) { .hero h1 { font-size:76px; } }
-.hero h1 span { background:linear-gradient(135deg,#fff 30%,#f97316 75%,#a855f7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-.hero p { color:#64748b; font-size:15px; font-weight:600; max-width:640px; line-height:1.7; margin-bottom:40px; }
-.hero-actions { display:flex; flex-direction:column; gap:16px; width:100%; max-width:340px; }
-@media (min-width:480px) { .hero-actions { flex-direction:row; max-width:none; justify-content:center; } }
-.btn-p { background:#fff; color:#030309; padding:18px 42px; font-size:13px; font-weight:900; border-radius:14px; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:10px; transition:0.3s; box-shadow:0 10px 25px rgba(255,255,255,0.05); }
-.btn-p:hover { background:#f97316; color:#fff; box-shadow:0 0 35px rgba(249,115,22,0.45); transform:translateY(-2px); }
-.btn-s { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); color:#fff; padding:18px 42px; font-size:13px; font-weight:700; border-radius:14px; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:10px; transition:0.3s; }
-.btn-s:hover { background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.15); }
+<div class="modal" id="upload">
+  <div class="dialog">
+    <button class="close" onclick="hide('upload')">✕</button>
+    <h2>Новое видео</h2>
 
-/* АДАПТИВНАЯ СЕТКА КАРТОЧЕК */
-.title-box { padding:80px 24px 20px; text-align:center; }
-.title-box span { color:#f97316; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:3px; }
-.title-box h2 { font-size:32px; font-weight:900; color:#fff; margin-top:8px; text-transform:uppercase; }
-.grid { display:grid; grid-template-columns: 1fr; gap:28px; padding:24px; max-width:1200px; margin:0 auto; }
-@media (min-width:768px) { .grid { grid-template-columns: repeat(3, 1fr); padding:40px 24px; } }
-.card { background:linear-gradient(145deg, rgba(18,14,35,0.9) 0%, rgba(8,6,18,0.95) 100%); border:1px solid rgba(255,255,255,0.03); border-radius:24px; padding:35px; position:relative; transition:0.3s cubic-bezier(0.25,1,0.5,1); box-shadow:0 15px 35px rgba(0,0,0,0.5); }
-.card:hover { border-color:rgba(249,115,22,0.35); transform:translateY(-5px); box-shadow:0 20px 45px rgba(249,115,22,0.15); }
-.card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
-.c-tag { font-size:11px; font-weight:900; color:#a855f7; display:flex; align-items:center; gap:6px; }
-.c-badge { background:rgba(249,115,22,0.12); color:#f97316; font-size:9px; font-weight:900; padding:5px 10px; border-radius:6px; text-transform:uppercase; }
-.card h3 { font-size:22px; font-weight:900; color:#fff; margin-bottom:25px; }
-.progress { display:flex; flex-direction:column; gap:8px; }
-.p-labels { display:flex; justify-content:space-between; font-size:12px; color:#64748b; font-weight:700; }
-.p-labels span:last-child { color:#fff; }
-.track { width:100%; height:8px; background:rgba(255,255,255,0.03); border-radius:10px; overflow:hidden; }
-.fill { height:100%; background:linear-gradient(90deg,#8b5cf6,#f97316); border-radius:10px; box-shadow:0 0 10px #f97316; }
-</style>
+    <form id="videoForm">
+      <label>Название</label>
+      <input id="videoTitle" required maxlength="100" placeholder="Название ролика">
 
-<header class="hero">
-<div class="pmp" style="top:15%; left:5%;">🎃</div><div class="pmp" style="top:20%; right:5%; animation-delay:-2s;">🎃</div>
-<div class="tag-online"><div class="dot"></div>HALLOWEEN ONLINE: 5,491</div>
-<h1>Эволюция<br><span>CRMP Mobile</span></h1>
-<p>Хэллоуинское обновление уже на серверах проекта! Полностью обновленный движок, крутая физика авто и безграничный мир криминальной России на твоем смартфоне.</p>
-<div class="hero-actions">
-<a href="#how-to" class="btn-p"><i class="fa-solid fa-download"></i>Скачать Игру</a>
-<a href="#servers" class="btn-s"><i class="fa-solid fa-server"></i>Список серверов</a>
-</div>
-</header>
-<style>
-.step { width:50px; height:50px; background:linear-gradient(135deg,#8b5cf6,#f97316); color:#fff; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center; border-radius:14px; margin-bottom:24px; box-shadow:0 6px 20px rgba(249,115,22,0.3); }
-.card p { color:#64748b; font-size:13px; font-weight:600; line-height:1.6; margin-bottom:24px; }
-.btn-step { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); color:#fff; width:100%; padding:14px; border-radius:12px; font-size:12px; font-weight:800; cursor:pointer; transition:0.3s; text-transform:uppercase; display:flex; align-items:center; justify-content:center; gap:8px; }
-.btn-step:hover { background:#fff; color:#020206; box-shadow:0 10px 25px rgba(255,255,255,0.15); }
-.social-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; max-width:1200px; margin:0 auto; padding:24px; }
-@media (min-width:768px) { .social-grid { grid-template-columns:repeat(4,1fr); } }
-.soc { display:flex; align-items:center; justify-content:center; gap:12px; padding:20px; border-radius:16px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); color:#fff; font-size:14px; font-weight:800; text-transform:uppercase; transition:0.3s; }
-.soc-vk:hover { background:#0077ff; border-color:#0077ff; box-shadow:0 0 20px rgba(0,119,255,0.3); }
-.soc-tg:hover { background:#229edd; border-color:#229edd; box-shadow:0 0 20px rgba(34,158,221,0.3); }
-.soc-dc:hover { background:#5865f2; border-color:#5865f2; box-shadow:0 0 20px rgba(88,101,242,0.3); }
-.soc-yt:hover { background:#ff0000; border-color:#ff0000; box-shadow:0 0 20px rgba(255,0,0,0.3); }
-.overlay { position:fixed; inset:0; background:rgba(2,2,6,0.85); backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:0.3s; }
-.overlay.active { opacity:1; pointer-events:auto; }
-.popup { background:#0d0a14; border:1px solid rgba(255,255,255,0.06); width:100%; max-width:420px; border-radius:28px; padding:35px; position:relative; box-shadow:0 25px 50px rgba(0,0,0,0.5); }
-.close { position:absolute; top:22px; right:22px; background:none; border:none; color:#475569; font-size:22px; cursor:pointer; }
-.row { margin-bottom:20px; display:flex; flex-direction:column; gap:8px; }
-.row label { font-size:10px; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:1px; }
-.row input, .row select { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); padding:16px; border-radius:12px; color:#fff; font-size:14px; outline:none; transition:0.3s; }
-.row input:focus { border-color:#a855f7; }
-footer { background:#010104; border-top:1px solid rgba(255,255,255,0.04); padding:50px 24px; margin-top:80px; }
-.f-wrap { max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:24px; align-items:center; justify-content:between; }
-@media (min-width:768px) { .f-wrap { flex-direction:row; text-align:left; } }
-.f-info h4 { color:#fff; font-size:16px; font-weight:900; margin-bottom:6px; }
-.f-info p { color:#334155; font-size:12px; font-weight:600; }
-.badge-coder { background:rgba(255,255,255,0.02); border:1px solid rgba(249,115,22,0.2); padding:12px 24px; border-radius:14px; font-size:12px; font-weight:700; color:#64748b; box-shadow:0 5px 15px rgba(0,0,0,0.2); }
-.badge-coder b { background:linear-gradient(90deg,#f97316,#a855f7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900; text-transform:uppercase; }
-</style>
+      <label>Описание</label>
+      <textarea id="videoDesc" rows="3" maxlength="2000" placeholder="Расскажи о видео"></textarea>
 
-<section id="servers">
-<div class="title-box"><span>Игровые узлы</span><h2>Наши Сервера</h2></div>
-<div class="grid">
-<div class="card">
-<div class="card-top"><span class="c-tag"><i class="fa-solid fa-ghost"></i>NODE // 01</span><span class="c-badge">EVENT X3</span></div>
-<h3>01 // EMERALD</h3>
-<div class="progress"><div class="p-labels"><span>Заполненность</span><span>942 / 1000</span></div><div class="track"><div class="fill" style="width: 94.2%"></div></div></div>
-</div>
-<div class="card">
-<div class="card-top"><span class="c-tag"><i class="fa-solid fa-ghost"></i>NODE // 02</span><span class="c-badge" style="color:#a855f7; background:rgba(168,85,247,0.12)">🎃 EVENT</span></div>
-<h3>02 // RUBY</h3>
-<div class="progress"><div class="p-labels"><span>Заполненность</span><span>998 / 1000</span></div><div class="track"><div class="fill" style="width: 99.8%"></div></div></div>
-</div>
-<div class="card">
-<div class="card-top"><span class="c-tag"><i class="fa-solid fa-ghost"></i>NODE // 03</span><span class="c-badge" style="color:#3b82f6; background:rgba(59,130,246,0.12)">FREE</span></div>
-<h3>03 // SAPPHIRE</h3>
-<div class="progress"><div class="p-labels"><span>Заполненность</span><span>312 / 1000</span></div><div class="track"><div class="fill" style="width: 31.2%"></div></div></div>
-</div>
-</div>
-</section>
+      <label>Категория</label>
+      <select id="videoCategory">
+        <option>Развлечения</option>
+        <option>Музыка</option>
+        <option>Игры</option>
+        <option>Обучение</option>
+      </select>
 
-<section id="media">
-<div class="title-box"><span>Мы в сети</span><h2>Наше Сообщество</h2></div>
-<div class="social-grid">
-<a href="#" class="soc soc-vk"><i class="fa-brands fa-vk"></i>ВКонтакте</a>
-<a href="#" class="soc soc-tg"><i class="fa-brands fa-telegram"></i>Telegram</a>
-<a href="#" class="soc soc-dc"><i class="fa-brands fa-discord"></i>Discord</a>
-<a href="#" class="soc soc-yt"><i class="fa-brands fa-youtube"></i>YouTube</a>
-</div>
-</section>
+      <label>Видеофайл</label>
+      <input id="videoFile" type="file" accept="video/*" required>
 
-<section id="how-to">
-  <div class="title-box">
-    <span>Инструкция</span>
-    <h2>Быстрый старт</h2>
-  </div>
-  
-  <div class="grid">
-    <!-- КАРТОЧКА 01 -->
-    <div class="card">
-      <div class="card-content">
-        <div class="step">01</div>
-        <h3>Скачай лаунчер</h3>
-        <p>Загрузи наш легкий лаунчер. Он сам распакует файлы и автоматически обновит кэш игры.</p>
-      </div>
-      <div class="step-action">
-        <a href="https://www.dropbox.com/scl/fi/w725mqmg7h1qkxgtvxckb/launcher.apk?rlkey=6ylr21gg5ihpizjpxg5knf7a3&dl=1" class="btn-step" download>
-          <i class="fa-solid fa-download"></i>Скачать launcher.apk
-        </a>
-      </div>
-    </div>
-    
-    <!-- КАРТОЧКА 02 -->
-    <div class="card">
-      <div class="card-content">
-        <div class="step">02</div>
-        <h3>Задай имя</h3>
-        <p>Открой настройки приложения и впиши будущий никнейм в формате: Имя_Фамилия.</p>
-      </div>
-    </div>
-    
-    <!-- КАРТОЧКА 03 -->
-    <div class="card">
-      <div class="card-content">
-        <div class="step">03</div>
-        <h3>Залетай в игру</h3>
-        <p>Выбирай любую свободную локацию, проходи регистрацию и забирай стартовые бонусы.</p>
-      </div>
-    </div>
-  </div>
-</section>
+      <p class="muted">Видео будет загружено в облако и станет доступно другим пользователям.</p>
 
-<!-- Кнопка и меню (БЕЗ ДОНАТА) -->
-<button class="ios-burger-btn" id="menuBtn" aria-label="Открыть меню">
-  <div class="ios-burger-lines">
-    <span></span>
-    <span></span>
-    <span></span>
-  </div>
-</button>
-
-<div class="raketka-overlay" id="menuOverlay">
-  <div class="menu-container">
-    <!-- Левая колонка кнопок -->
-    <div class="menu-column">
-      <a href="#servers" class="menu-link dark-btn">СЕРВЕРА</a>
-      <a href="#media" class="menu-link dark-btn">СООБЩЕСТВО</a>
-      <a href="#how-to" class="menu-link dark-btn">КАК НАЧАТЬ</a>
-    </div>
-    <!-- Правая колонка — только Telegram на всю ширину -->
-    <div class="menu-column">
-      <a href="https://t.me/crmp_darkrp" target="_blank" class="menu-link tg-btn" style="height: 100%; min-height: 54px;">TELEGRAM</a>
-    </div>
+      <button class="full" id="uploadBtn" type="submit">Опубликовать видео</button>
+      <p id="uploadStatus" class="status"></p>
+    </form>
   </div>
 </div>
 
-<!-- Встроенные стили -->
-<style>
-/* По умолчанию СКРЫВАЕМ кнопку и оверлей на компьютерах */
-.ios-burger-btn, 
-.raketka-overlay {
-  display: none !important;
-}
-
-/* Блокировка прокрутки фона при открытом меню */
-body.menu-open {
-  overflow: hidden !important;
-}
-
-/* ВКЛЮЧАЕМ И НАСТРАИВАЕМ МЕНЮ ТОЛЬКО ДЛЯ МОБИЛЬНЫХ ЭКРАНОВ */
-@media (max-width: 992px) {
-  /* Квадратная кнопка со скругленными углами */
-  .ios-burger-btn {
-    position: fixed !important;
-    top: 16px !important; 
-    right: calc(20px + (100vw - 100%)) !important; /* Убирает прыжки при скрытии скролла */
-    z-index: 99999 !important;
-    
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
-    border: none;
-    
-    /* Фирменный оранжево-розовый градиент */
-    background: linear-gradient(135deg, #ff7518 0%, #ec008c 100%) !important;
-    
-    /* Жесткое центрирование содержимого */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    cursor: pointer;
-    
-    box-shadow: 0 0 20px rgba(236, 0, 140, 0.4);
-    transition: all 0.2s ease;
-  }
-
-  .ios-burger-btn:hover {
-    transform: scale(1.04);
-    box-shadow: 0 0 25px rgba(255, 117, 24, 0.6);
-  }
-
-  /* Контейнер для трех полосок */
-  .ios-burger-lines {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 22px;
-    height: 14px;
-    position: relative;
-  }
-
-  /* Белые полоски */
-  .ios-burger-lines span {
-    display: block;
-    width: 100%;
-    height: 2.5px;
-    background-color: #ffffff;
-    border-radius: 2px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-origin: center;
-  }
-
-  /* Железобетонно ровный крестик без смещений */
-  .ios-burger-btn.active .ios-burger-lines span:nth-child(1) { 
-    transform: translateY(5.75px) rotate(45deg); 
-  }
-  .ios-burger-btn.active .ios-burger-lines span:nth-child(2) { 
-    opacity: 0; 
-    transform: scale(0);
-  }
-  .ios-burger-btn.active .ios-burger-lines span:nth-child(3) { 
-    transform: translateY(-5.75px) rotate(-45deg); 
-  }
-
-  /* Полноэкранный оверлей меню */
-  .raketka-overlay {
-    position: fixed !important;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(11, 12, 16, 0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    z-index: 99998 !important;
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .raketka-overlay.open { opacity: 1; pointer-events: auto; }
-
-  /* Сетка кнопок внутри меню */
-  .menu-container { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 14px; 
-    width: 85%; 
-    max-width: 400px; 
-  }
-
-  /* Оформление ссылок в меню */
-  .menu-link {
-    display: flex; align-items: center; justify-content: center;
-    height: 54px; border-radius: 12px; text-decoration: none;
-    color: #eff1f5; font-weight: 700; font-size: 13px; letter-spacing: 0.8px;
-    border: none; font-family: inherit; cursor: pointer; transition: all 0.2s ease;
-  }
-  .menu-link:hover { transform: translateY(-2px); }
-
-  /* Темные стильные кнопки меню */
-  .dark-btn { 
-    background: rgba(255, 255, 255, 0.03); 
-    border: 1px solid rgba(255, 255, 255, 0.06); 
-  }
-  .dark-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 117, 24, 0.4);
-  }
-
-  /* Кнопка Телеграма */
-  .tg-btn { 
-    background: #242731; 
-    border: 1px solid rgba(34, 158, 217, 0.3);
-  }
-  .tg-btn:hover {
-    background: #229ed9;
-    border-color: #229ed9;
-    box-shadow: 0 4px 20px rgba(34, 158, 217, 0.3);
-  }
-}
-</style>
-
-<!-- Логика работы без доната -->
 <script>
-  (function() {
-    const btn = document.getElementById('menuBtn');
-    const overlay = document.getElementById('menuOverlay');
-    if(!btn || !overlay) return;
+// Подключение к твоему проекту Supabase
+const SUPABASE_URL = 'https://ouqzfrxklwubcysiqzdd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_SwhczEPe011v090lFEJfcg_uc2vwSqQ';
 
-    btn.addEventListener('click', () => {
-      btn.classList.toggle('active');
-      overlay.classList.toggle('open');
-    });
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-    document.querySelectorAll('.menu-link').forEach(link => {
-      link.addEventListener('click', () => {
-        btn.classList.remove('active');
-        overlay.classList.remove('open');
+let currentUser = null;
+let videos = [];
+let category = 'Все';
+
+function show(id){
+  document.getElementById(id).classList.add('show');
+}
+function hide(id){
+  document.getElementById(id).classList.remove('show');
+}
+function message(text){
+  const el=document.getElementById('message');
+  el.textContent=text;
+  el.style.display='block';
+}
+function clearMessage(){
+  document.getElementById('message').style.display='none';
+}
+
+function page(id,btn){
+  document.getElementById('home').hidden=id!=='home';
+  document.getElementById('profile').hidden=id!=='profile';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='profile') renderProfile();
+}
+
+function setCat(value,btn){
+  category=value;
+  document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeed();
+}
+
+// Авторизация
+async function signUp(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+
+  if(!email || password.length<6){
+    alert('Укажи email и пароль минимум из 6 символов.');
+    return;
+  }
+
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+
+  if(error){
+    alert('Ошибка регистрации: '+error.message);
+    return;
+  }
+
+  if(data.session){
+    alert('Аккаунт создан! Ты вошёл в систему.');
+  }else{
+    alert('Аккаунт создан. Проверь почту и подтверди email, затем войди.');
+  }
+}
+
+async function signIn(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+
+  if(error){
+    alert('Не удалось войти: '+error.message);
+    return;
+  }
+
+  alert('Ты вошёл в SkraffUt!');
+}
+
+async function signOut(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error) alert(error.message);
+}
+
+async function googleSignIn(){
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.href.split('#')[0]}
+  });
+  if(error) alert('Ошибка Google: '+error.message);
+}
+
+async function resetPassword(){
+  const email=document.getElementById('email').value.trim();
+  if(!email){
+    alert('Сначала введи email.');
+    return;
+  }
+
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.href.split('#')[0]
+  });
+
+  if(error) alert(error.message);
+  else alert('Если такой аккаунт существует, письмо для восстановления отправлено.');
+}
+
+function renderProfile(){
+  const status=document.getElementById('authStatus');
+  const authForm=document.getElementById('authForm');
+  const userPanel=document.getElementById('userPanel');
+
+  if(currentUser){
+    status.textContent='Ты авторизован в SkraffUt';
+    authForm.hidden=true;
+    userPanel.hidden=false;
+    document.getElementById('userEmail').textContent=currentUser.email || 'Аккаунт SkraffUt';
+  }else{
+    status.textContent='Войди или создай аккаунт, чтобы публиковать видео';
+    authForm.hidden=false;
+    userPanel.hidden=true;
+  }
+
+  const root=document.getElementById('myVideos');
+  root.innerHTML='';
+
+  const mine=videos.filter(v=>v.user_id===currentUser?.id);
+
+  if(!currentUser){
+    root.innerHTML='<p class="muted">Войди в аккаунт, чтобы увидеть свои публикации.</p>';
+    return;
+  }
+
+  if(!mine.length){
+    root.innerHTML='<p class="muted">Ты пока не опубликовал видео.</p>';
+    return;
+  }
+
+  mine.forEach(v=>{
+    const p=document.createElement('p');
+    p.textContent='▶ '+v.title;
+    root.append(p);
+  });
+}
+
+// Получение публичной ссылки на видео
+function videoUrl(path){
+  const {data}=supabaseClient.storage.from('videos').getPublicUrl(path);
+  return data.publicUrl;
+}
+
+// Загрузка общей ленты из облачной базы
+async function loadVideos(){
+  clearMessage();
+  const feed=document.getElementById('feed');
+  feed.innerHTML='<div class="empty"><p>Загружаем видео...</p></div>';
+
+  const {data,error}=await supabaseClient
+    .from('videos')
+    .select('*')
+    .order('created_at',{ascending:false})
+    .limit(100);
+
+  if(error){
+    feed.innerHTML='<div class="empty"><p>Не удалось загрузить ленту.</p></div>';
+    message('Ошибка Supabase: '+error.message);
+    return;
+  }
+
+  videos=data || [];
+  renderFeed();
+  renderProfile();
+}
+
+function renderFeed(){
+  const root=document.getElementById('feed');
+  const q=document.getElementById('search').value.toLowerCase();
+
+  const list=videos.filter(v=>
+    (category==='Все'||v.category===category) &&
+    ((v.title||'')+' '+(v.description||'')).toLowerCase().includes(q)
+  );
+
+  root.innerHTML='';
+
+  if(!list.length){
+    root.innerHTML=`
+      <div class="empty">
+        <div class="symbol">▶</div>
+        <h2>Пока здесь тихо</h2>
+        <p>На SkraffUt пока нет таких роликов.<br>Загрузи первое видео!</p>
+        <button onclick="show('upload')">Загрузить видео</button>
+      </div>`;
+    return;
+  }
+
+  list.forEach(v=>{
+    const card=document.createElement('article');
+    card.className='card';
+
+    const player=document.createElement('video');
+    player.controls=true;
+    player.playsInline=true;
+    player.preload='metadata';
+    player.src=videoUrl(v.storage_path);
+
+    const info=document.createElement('div');
+    info.className='info';
+
+    const title=document.createElement('b');
+    title.textContent=v.title;
+
+    const desc=document.createElement('p');
+    desc.textContent=v.description || '';
+
+    const meta=document.createElement('div');
+    meta.className='muted';
+    meta.textContent=(v.category || 'Видео')+' · '+new Date(v.created_at).toLocaleString();
+
+    info.append(title,desc,meta);
+    card.append(player,info);
+
+    if(currentUser && currentUser.id===v.user_id){
+      const actions=document.createElement('div');
+      actions.className='video-actions';
+
+      const del=document.createElement('button');
+      del.className='dark';
+      del.textContent='Удалить моё видео';
+      del.onclick=()=>deleteVideo(v);
+
+      actions.append(del);
+      info.append(actions);
+    }
+
+    root.append(card);
+  });
+}
+
+// Публикация видео в Storage и запись данных в таблицу
+document.getElementById('videoForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+
+  if(!currentUser){
+    alert('Сначала войди в аккаунт через раздел «Профиль».');
+    return;
+  }
+
+  const file=document.getElementById('videoFile').files[0];
+  const title=document.getElementById('videoTitle').value.trim();
+  const description=document.getElementById('videoDesc').value.trim();
+  const videoCategory=document.getElementById('videoCategory').value;
+  const status=document.getElementById('uploadStatus');
+  const button=document.getElementById('uploadBtn');
+
+  if(!file || !file.type.startsWith('video/')){
+    alert('Выбери корректный видеофайл.');
+    return;
+  }
+
+  // Ограничение для первой версии: 50 МБ
+  if(file.size>50*1024*1024){
+    alert('Для этой версии максимальный размер видео — 50 МБ.');
+    return;
+  }
+
+  button.disabled=true;
+  status.textContent='Загружаем видео в облако...';
+
+  const safeName=file.name
+    .replace(/[^a-zA-Z0-9._-]/g,'_')
+    .slice(-100);
+
+  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
+
+  try{
+    // 1. Загружаем сам видеофайл
+    const {error:uploadError}=await supabaseClient.storage
+      .from('videos')
+      .upload(path,file,{
+        cacheControl:'3600',
+        upsert:false,
+        contentType:file.type
       });
-    });
-  })();
+
+    if(uploadError) throw uploadError;
+
+    status.textContent='Файл загружен. Сохраняем публикацию...';
+
+    // 2. Сохраняем описание видео в таблицу
+    const {data,error:dbError}=await supabaseClient
+      .from('videos')
+      .insert({
+        user_id:currentUser.id,
+        title,
+        description,
+        category:videoCategory,
+        storage_path:path
+      })
+      .select()
+      .single();
+
+    if(dbError){
+      // Если запись не сохранилась, удаляем загруженный файл
+      await supabaseClient.storage.from('videos').remove([path]);
+      throw dbError;
+    }
+
+    videos.unshift(data);
+    renderFeed();
+    renderProfile();
+
+    e.target.reset();
+    status.textContent='';
+    hide('upload');
+
+    alert('Видео опубликовано! Теперь оно доступно в общей ленте.');
+
+  }catch(error){
+    console.error(error);
+    status.textContent='Ошибка: '+(error.message || 'Не удалось загрузить видео');
+    alert('Не удалось опубликовать видео: '+(error.message || error));
+  }finally{
+    button.disabled=false;
+  }
+});
+
+// Удаление публикации и файла из облака
+async function deleteVideo(video){
+  if(!currentUser || currentUser.id!==video.user_id){
+    alert('Можно удалять только свои видео.');
+    return;
+  }
+
+  if(!confirm('Удалить это видео?')) return;
+
+  const {error:fileError}=await supabaseClient.storage
+    .from('videos')
+    .remove([video.storage_path]);
+
+  if(fileError){
+    alert('Не удалось удалить видеофайл: '+fileError.message);
+    return;
+  }
+
+  const {error:rowError}=await supabaseClient
+    .from('videos')
+    .delete()
+    .eq('id',video.id)
+    .eq('user_id',currentUser.id);
+
+  if(rowError){
+    alert('Файл удалён, но запись не удалена: '+rowError.message);
+    return;
+  }
+
+  videos=videos.filter(v=>v.id!==video.id);
+  renderFeed();
+  renderProfile();
+}
+
+// Следим за входом и выходом пользователя
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user || null;
+  renderProfile();
+  renderFeed();
+});
+
+async function init(){
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error){
+    message('Ошибка авторизации: '+error.message);
+  }
+
+  currentUser=data?.session?.user || null;
+  renderProfile();
+  await loadVideos();
+}
+
+init();
 </script>
 
-<footer>
-<div class="f-wrap">
-<div class="f-info"><h4>NEXUS CODER.</h4><p>© Все права защищены. Сайт разработан для мобильных проектов CRMP / SAMP.</p></div>
-<div class="badge-coder">Engine Developer: <b>NEXUS CODER</b></div>
-</div>
-</footer>
-
-<script>
-function toggleM(s) { const m = document.getElementById('donate-modal'); if(s) m.classList.add('active'); else m.classList.remove('active'); }
-</script>
 </body>
 </html>
