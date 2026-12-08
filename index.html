@@ -1,540 +1,72 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<title>SkraffUt</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{height:64px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#181818;border-bottom:1px solid #292929;position:sticky;top:0;z-index:3}
-.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
-.logo span{color:#ff3038}
-button{border:0;border-radius:10px;padding:11px 15px;background:#ff3038;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
-button.dark{background:#292929}
-main{max-width:900px;margin:auto;padding:20px 15px 100px}
-.search{width:100%;padding:14px;background:#202020;border:1px solid #333;border-radius:12px;color:white}
-.categories{display:flex;gap:8px;overflow:auto;margin:18px 0}
-.categories button{white-space:nowrap;background:#292929}
-.categories button.active{background:#ff3038}
-h2{font-size:21px}
-.empty{text-align:center;padding:45px 15px;background:#191919;border-radius:15px;margin-top:20px}
-.empty .symbol{font-size:50px;color:#ff3038}
-.empty p{color:#aaa;line-height:1.5}
-.card{background:#1c1c1c;border-radius:13px;overflow:hidden;margin:18px 0}
-.card video{width:100%;display:block;max-height:500px;background:#000}
-.info{padding:14px}
-.info p{color:#aaa;font-size:14px;white-space:pre-wrap}
-.muted{color:#999;font-size:13px;line-height:1.5}
-nav{position:fixed;bottom:0;left:0;right:0;background:#181818;border-top:1px solid #333;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:4}
-nav button{background:transparent;color:#aaa;padding:8px;font-size:12px}
-nav button.active{color:#ff454d}
-nav span{display:block;font-size:21px;margin-bottom:4px}
-.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.dialog{background:#202020;border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow:auto}
-.dialog input,.dialog textarea,.dialog select{width:100%;padding:12px;margin:7px 0 15px;background:#111;color:white;border:1px solid #444;border-radius:9px}
-.dialog label{font-size:14px;color:#ccc}
-.close{float:right;background:#333}
-.full{width:100%;margin-top:8px}
-.authbox{background:#1c1c1c;padding:16px;border-radius:13px;margin:15px 0}
-.status{font-size:13px;color:#aaa;margin:8px 0}
-.video-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.video-actions button{font-size:12px;padding:8px 10px}
-#message{padding:10px;border-radius:9px;background:#242424;color:#ddd;font-size:13px;margin:12px 0;display:none}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#090b12" />
+  <title>DRIFT PROJECT — Night Run</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div class="vignette"></div>
 
-<header>
-  <div class="logo">Skraff<span>Ut</span></div>
-  <button onclick="show('upload')">＋ Создать</button>
-</header>
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#" id="brandHome"><span class="brand-mark">DP</span><span>DRIFT<span class="brand-red"> PROJECT</span><small>NIGHT RUN // ONLINE SPIRIT</small></span></a>
+      <div class="top-right"><div class="currency"><span class="yen">¥</span><b id="money">25 000</b></div><button class="icon-btn" id="soundBtn" aria-label="Звук">♫</button></div>
+    </header>
 
-<main>
-  <section id="home">
-    <input class="search" id="search" placeholder="Найти видео..." oninput="renderFeed()">
-
-    <div class="categories">
-      <button class="active" onclick="setCat('Все',this)">Все</button>
-      <button onclick="setCat('Музыка',this)">Музыка</button>
-      <button onclick="setCat('Игры',this)">Игры</button>
-      <button onclick="setCat('Развлечения',this)">Развлечения</button>
-      <button onclick="setCat('Обучение',this)">Обучение</button>
-    </div>
-
-    <h2>Лента SkraffUt</h2>
-    <div id="message"></div>
-    <div id="feed">
-      <div class="empty"><p>Загружаем видео...</p></div>
-    </div>
-    <button class="dark full" id="refreshBtn" onclick="loadVideos()">Обновить ленту</button>
-  </section>
-
-  <section id="profile" hidden>
-    <h2>Мой профиль</h2>
-    <div class="authbox">
-      <div id="authStatus" class="status">Проверяем авторизацию...</div>
-
-      <div id="authForm">
-        <label>Email</label>
-        <input id="email" type="email" placeholder="Твой email" autocomplete="email">
-
-        <label>Пароль</label>
-        <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
-
-        <button class="full" onclick="signIn()">Войти</button>
-        <button class="dark full" onclick="signUp()">Создать аккаунт</button>
-        <button class="dark full" onclick="googleSignIn()">Войти через Google</button>
-        <button class="dark full" onclick="resetPassword()">Восстановить пароль</button>
+    <main id="mainMenu" class="screen menu-screen">
+      <div class="hero-copy"><div class="eyebrow"><i></i> JAPAN // AFTER DARK</div><h1>OWN THE<br><em>SLIDE.</em></h1><p>Найди свою линию. Собери свою машину.<br>Оставь след на асфальте.</p>
+        <div class="hero-actions"><button class="primary-btn" id="playBtn">НАЧАТЬ ЗАЕЗД <span>↗</span></button><button class="ghost-btn" id="garageBtn">ГАРАЖ</button></div>
       </div>
+      <div class="menu-bottom"><span>BUILD 0.1.0 // SINGLE PLAYER</span><span>WASD / ARROWS TO DRIVE</span></div>
+      <div class="menu-nav"><button data-open="maps">КАРТЫ</button><button data-open="garage">АВТОМОБИЛИ</button><button data-open="records">РЕКОРДЫ</button></div>
+    </main>
 
-      <div id="userPanel" hidden>
-        <p id="userEmail"></p>
-        <button class="dark full" onclick="signOut()">Выйти из аккаунта</button>
+    <section id="mapsScreen" class="screen panel-screen hidden">
+      <div class="panel-heading"><div><div class="eyebrow">CHOOSE YOUR SPOT</div><h2>ЛОКАЦИИ</h2></div><button class="close-btn" data-back>✕</button></div>
+      <div class="map-grid" id="mapGrid"></div>
+      <div class="panel-foot"><span>Каждая локация — своя трасса и ритм.</span><button class="primary-btn small" id="mapDriveBtn">ЕХАТЬ <span>↗</span></button></div>
+    </section>
+
+    <section id="garageScreen" class="screen panel-screen hidden">
+      <div class="panel-heading"><div><div class="eyebrow">YOUR MACHINE / YOUR RULES</div><h2>ГАРАЖ</h2></div><button class="close-btn" data-back>✕</button></div>
+      <div class="garage-layout">
+        <div class="garage-preview"><div class="preview-glow"></div><div class="preview-car" id="previewCar"><div class="preview-roof"></div><div class="preview-window"></div><div class="preview-wheel w1"></div><div class="preview-wheel w2"></div></div><div class="preview-label"><b id="carName">KAI S14</b><span id="carClass">STREET / RWD</span></div></div>
+        <div class="garage-info"><div class="car-list" id="carList"></div><div class="tuning"><div class="tuning-title">БЫСТРЫЙ ТЮНИНГ <span>GARAGE SETUP</span></div>
+          <label>МОЩНОСТЬ <output id="powerOut">70%</output><input id="powerTune" type="range" min="50" max="100" value="70"></label>
+          <label>СЦЕПЛЕНИЕ <output id="gripOut">55%</output><input id="gripTune" type="range" min="25" max="90" value="55"></label>
+          <label>УГОЛ ПОВОРОТА <output id="angleOut">65%</output><input id="angleTune" type="range" min="40" max="100" value="65"></label>
+          <div class="color-row"><span>ЦВЕТ КУЗОВА</span><div id="colorChoices"></div></div>
+        </div></div>
       </div>
-    </div>
+      <div class="panel-foot"><span id="garageHint">Выбери автомобиль для заезда.</span><button class="primary-btn small" id="garageDriveBtn">ВЫБРАТЬ И ЕХАТЬ <span>↗</span></button></div>
+    </section>
 
-    <h2>Мои видео</h2>
-    <div id="myVideos"></div>
-  </section>
-</main>
+    <section id="recordsScreen" class="screen panel-screen hidden">
+      <div class="panel-heading"><div><div class="eyebrow">PERSONAL BESTS</div><h2>РЕКОРДЫ</h2></div><button class="close-btn" data-back>✕</button></div>
+      <div class="records-card"><div><span>ЛУЧШИЙ ЗАЕЗД</span><b id="bestScore">0</b><small>DRIFT POINTS</small></div><div><span>ПРОЕХАНО</span><b id="totalRuns">0</b><small>RUNS COMPLETED</small></div><div><span>КУПЛЕНО МАШИН</span><b id="ownedCount">1</b><small>IN YOUR COLLECTION</small></div></div>
+      <p class="muted-note">Рекорды и гараж сохраняются в этом браузере.</p>
+    </section>
 
-<nav>
-  <button class="active" onclick="page('home',this)">
-    <span>⌂</span>Главная
-  </button>
-  <button onclick="page('profile',this)">
-    <span>◉</span>Профиль
-  </button>
-  <button onclick="show('upload')">
-    <span>＋</span>Создать
-  </button>
-</nav>
+    <section id="hud" class="hidden">
+      <div class="hud-top"><div class="hud-location"><span class="live-dot"></span><b id="hudMap">TOKYO BAY</b><small>FREE ROAM // NIGHT</small></div><button class="pause-btn" id="pauseBtn">Ⅱ</button></div>
+      <div class="score-block"><span>DRIFT SCORE</span><b id="score">0</b><strong id="combo">x1.0</strong></div>
+      <div class="speed-block"><b id="speed">000</b><span>KM/H</span><div class="gear">GEAR <b id="gear">1</b></div></div>
+      <div class="drift-indicator" id="driftIndicator">DRIFTING</div>
+      <div class="hud-bottom"><div class="mini-stat"><span>ANGLE</span><b id="angle">0°</b></div><div class="mini-stat"><span>BEST</span><b id="runBest">0</b></div><div class="mini-stat"><span>REWARD</span><b id="reward">¥0</b></div></div>
+      <div class="touch-controls" id="touchControls"><div class="steer-pad"><button data-key="left">◀</button><button data-key="right">▶</button></div><div class="pedal-pad"><button data-key="brake">BRAKE</button><button data-key="gas">GAS</button></div></div>
+    </section>
 
-<div class="modal" id="upload">
-  <div class="dialog">
-    <button class="close" onclick="hide('upload')">✕</button>
-    <h2>Новое видео</h2>
-
-    <form id="videoForm">
-      <label>Название</label>
-      <input id="videoTitle" required maxlength="100" placeholder="Название ролика">
-
-      <label>Описание</label>
-      <textarea id="videoDesc" rows="3" maxlength="2000" placeholder="Расскажи о видео"></textarea>
-
-      <label>Категория</label>
-      <select id="videoCategory">
-        <option>Развлечения</option>
-        <option>Музыка</option>
-        <option>Игры</option>
-        <option>Обучение</option>
-      </select>
-
-      <label>Видеофайл</label>
-      <input id="videoFile" type="file" accept="video/*" required>
-
-      <p class="muted">Видео будет загружено в облако и станет доступно другим пользователям.</p>
-
-      <button class="full" id="uploadBtn" type="submit">Опубликовать видео</button>
-      <p id="uploadStatus" class="status"></p>
-    </form>
+    <section id="pauseScreen" class="overlay-screen hidden"><div class="pause-card"><div class="eyebrow">TAKE A BREATH</div><h2>ЗАЕЗД<br><em>ПРИОСТАНОВЛЕН</em></h2><button class="primary-btn" id="resumeBtn">ПРОДОЛЖИТЬ</button><button class="ghost-btn" id="restartBtn">НАЧАТЬ ЗАНОВО</button><button class="ghost-btn" id="exitBtn">В ГЛАВНОЕ МЕНЮ</button></div></section>
+    <div id="toast" class="toast hidden"></div>
+    <div id="loading" class="loading"><div class="loader-mark">DP</div><span>BUILDING THE NIGHT...</span></div>
   </div>
-</div>
-
-<script>
-// Подключение к твоему проекту Supabase
-const SUPABASE_URL = 'https://ouqzfrxklwubcysiqzdd.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_SwhczEPe011v090lFEJfcg_uc2vwSqQ';
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let currentUser = null;
-let videos = [];
-let category = 'Все';
-
-function show(id){
-  document.getElementById(id).classList.add('show');
-}
-function hide(id){
-  document.getElementById(id).classList.remove('show');
-}
-function message(text){
-  const el=document.getElementById('message');
-  el.textContent=text;
-  el.style.display='block';
-}
-function clearMessage(){
-  document.getElementById('message').style.display='none';
-}
-
-function page(id,btn){
-  document.getElementById('home').hidden=id!=='home';
-  document.getElementById('profile').hidden=id!=='profile';
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  if(id==='profile') renderProfile();
-}
-
-function setCat(value,btn){
-  category=value;
-  document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderFeed();
-}
-
-// Авторизация
-async function signUp(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-
-  if(!email || password.length<6){
-    alert('Укажи email и пароль минимум из 6 символов.');
-    return;
-  }
-
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
-
-  if(error){
-    alert('Ошибка регистрации: '+error.message);
-    return;
-  }
-
-  if(data.session){
-    alert('Аккаунт создан! Ты вошёл в систему.');
-  }else{
-    alert('Аккаунт создан. Проверь почту и подтверди email, затем войди.');
-  }
-}
-
-async function signIn(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
-
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-
-  if(error){
-    alert('Не удалось войти: '+error.message);
-    return;
-  }
-
-  alert('Ты вошёл в SkraffUt!');
-}
-
-async function signOut(){
-  const {error}=await supabaseClient.auth.signOut();
-  if(error) alert(error.message);
-}
-
-async function googleSignIn(){
-  const {error}=await supabaseClient.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:window.location.href.split('#')[0]}
-  });
-  if(error) alert('Ошибка Google: '+error.message);
-}
-
-async function resetPassword(){
-  const email=document.getElementById('email').value.trim();
-  if(!email){
-    alert('Сначала введи email.');
-    return;
-  }
-
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.href.split('#')[0]
-  });
-
-  if(error) alert(error.message);
-  else alert('Если такой аккаунт существует, письмо для восстановления отправлено.');
-}
-
-function renderProfile(){
-  const status=document.getElementById('authStatus');
-  const authForm=document.getElementById('authForm');
-  const userPanel=document.getElementById('userPanel');
-
-  if(currentUser){
-    status.textContent='Ты авторизован в SkraffUt';
-    authForm.hidden=true;
-    userPanel.hidden=false;
-    document.getElementById('userEmail').textContent=currentUser.email || 'Аккаунт SkraffUt';
-  }else{
-    status.textContent='Войди или создай аккаунт, чтобы публиковать видео';
-    authForm.hidden=false;
-    userPanel.hidden=true;
-  }
-
-  const root=document.getElementById('myVideos');
-  root.innerHTML='';
-
-  const mine=videos.filter(v=>v.user_id===currentUser?.id);
-
-  if(!currentUser){
-    root.innerHTML='<p class="muted">Войди в аккаунт, чтобы увидеть свои публикации.</p>';
-    return;
-  }
-
-  if(!mine.length){
-    root.innerHTML='<p class="muted">Ты пока не опубликовал видео.</p>';
-    return;
-  }
-
-  mine.forEach(v=>{
-    const p=document.createElement('p');
-    p.textContent='▶ '+v.title;
-    root.append(p);
-  });
-}
-
-// Получение публичной ссылки на видео
-function videoUrl(path){
-  const {data}=supabaseClient.storage.from('videos').getPublicUrl(path);
-  return data.publicUrl;
-}
-
-// Загрузка общей ленты из облачной базы
-async function loadVideos(){
-  clearMessage();
-  const feed=document.getElementById('feed');
-  feed.innerHTML='<div class="empty"><p>Загружаем видео...</p></div>';
-
-  const {data,error}=await supabaseClient
-    .from('videos')
-    .select('*')
-    .order('created_at',{ascending:false})
-    .limit(100);
-
-  if(error){
-    feed.innerHTML='<div class="empty"><p>Не удалось загрузить ленту.</p></div>';
-    message('Ошибка Supabase: '+error.message);
-    return;
-  }
-
-  videos=data || [];
-  renderFeed();
-  renderProfile();
-}
-
-function renderFeed(){
-  const root=document.getElementById('feed');
-  const q=document.getElementById('search').value.toLowerCase();
-
-  const list=videos.filter(v=>
-    (category==='Все'||v.category===category) &&
-    ((v.title||'')+' '+(v.description||'')).toLowerCase().includes(q)
-  );
-
-  root.innerHTML='';
-
-  if(!list.length){
-    root.innerHTML=`
-      <div class="empty">
-        <div class="symbol">▶</div>
-        <h2>Пока здесь тихо</h2>
-        <p>На SkraffUt пока нет таких роликов.<br>Загрузи первое видео!</p>
-        <button onclick="show('upload')">Загрузить видео</button>
-      </div>`;
-    return;
-  }
-
-  list.forEach(v=>{
-    const card=document.createElement('article');
-    card.className='card';
-
-    const player=document.createElement('video');
-    player.controls=true;
-    player.playsInline=true;
-    player.preload='metadata';
-    player.src=videoUrl(v.storage_path);
-
-    const info=document.createElement('div');
-    info.className='info';
-
-    const title=document.createElement('b');
-    title.textContent=v.title;
-
-    const desc=document.createElement('p');
-    desc.textContent=v.description || '';
-
-    const meta=document.createElement('div');
-    meta.className='muted';
-    meta.textContent=(v.category || 'Видео')+' · '+new Date(v.created_at).toLocaleString();
-
-    info.append(title,desc,meta);
-    card.append(player,info);
-
-    if(currentUser && currentUser.id===v.user_id){
-      const actions=document.createElement('div');
-      actions.className='video-actions';
-
-      const del=document.createElement('button');
-      del.className='dark';
-      del.textContent='Удалить моё видео';
-      del.onclick=()=>deleteVideo(v);
-
-      actions.append(del);
-      info.append(actions);
-    }
-
-    root.append(card);
-  });
-}
-
-// Публикация видео в Storage и запись данных в таблицу
-document.getElementById('videoForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-
-  if(!currentUser){
-    alert('Сначала войди в аккаунт через раздел «Профиль».');
-    return;
-  }
-
-  const file=document.getElementById('videoFile').files[0];
-  const title=document.getElementById('videoTitle').value.trim();
-  const description=document.getElementById('videoDesc').value.trim();
-  const videoCategory=document.getElementById('videoCategory').value;
-  const status=document.getElementById('uploadStatus');
-  const button=document.getElementById('uploadBtn');
-
-  if(!file || !file.type.startsWith('video/')){
-    alert('Выбери корректный видеофайл.');
-    return;
-  }
-
-  // Ограничение для первой версии: 50 МБ
-  if(file.size>50*1024*1024){
-    alert('Для этой версии максимальный размер видео — 50 МБ.');
-    return;
-  }
-
-  button.disabled=true;
-  status.textContent='Загружаем видео в облако...';
-
-  const safeName=file.name
-    .replace(/[^a-zA-Z0-9._-]/g,'_')
-    .slice(-100);
-
-  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
-
-  try{
-    // 1. Загружаем сам видеофайл
-    const {error:uploadError}=await supabaseClient.storage
-      .from('videos')
-      .upload(path,file,{
-        cacheControl:'3600',
-        upsert:false,
-        contentType:file.type
-      });
-
-    if(uploadError) throw uploadError;
-
-    status.textContent='Файл загружен. Сохраняем публикацию...';
-
-    // 2. Сохраняем описание видео в таблицу
-    const {data,error:dbError}=await supabaseClient
-      .from('videos')
-      .insert({
-        user_id:currentUser.id,
-        title,
-        description,
-        category:videoCategory,
-        storage_path:path
-      })
-      .select()
-      .single();
-
-    if(dbError){
-      // Если запись не сохранилась, удаляем загруженный файл
-      await supabaseClient.storage.from('videos').remove([path]);
-      throw dbError;
-    }
-
-    videos.unshift(data);
-    renderFeed();
-    renderProfile();
-
-    e.target.reset();
-    status.textContent='';
-    hide('upload');
-
-    alert('Видео опубликовано! Теперь оно доступно в общей ленте.');
-
-  }catch(error){
-    console.error(error);
-    status.textContent='Ошибка: '+(error.message || 'Не удалось загрузить видео');
-    alert('Не удалось опубликовать видео: '+(error.message || error));
-  }finally{
-    button.disabled=false;
-  }
-});
-
-// Удаление публикации и файла из облака
-async function deleteVideo(video){
-  if(!currentUser || currentUser.id!==video.user_id){
-    alert('Можно удалять только свои видео.');
-    return;
-  }
-
-  if(!confirm('Удалить это видео?')) return;
-
-  const {error:fileError}=await supabaseClient.storage
-    .from('videos')
-    .remove([video.storage_path]);
-
-  if(fileError){
-    alert('Не удалось удалить видеофайл: '+fileError.message);
-    return;
-  }
-
-  const {error:rowError}=await supabaseClient
-    .from('videos')
-    .delete()
-    .eq('id',video.id)
-    .eq('user_id',currentUser.id);
-
-  if(rowError){
-    alert('Файл удалён, но запись не удалена: '+rowError.message);
-    return;
-  }
-
-  videos=videos.filter(v=>v.id!==video.id);
-  renderFeed();
-  renderProfile();
-}
-
-// Следим за входом и выходом пользователя
-supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user || null;
-  renderProfile();
-  renderFeed();
-});
-
-async function init(){
-  const {data,error}=await supabaseClient.auth.getSession();
-
-  if(error){
-    message('Ошибка авторизации: '+error.message);
-  }
-
-  currentUser=data?.session?.user || null;
-  renderProfile();
-  await loadVideos();
-}
-
-init();
-</script>
-
+  <script type="module" src="game.js"></script>
 </body>
 </html>
